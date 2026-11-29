@@ -1,17 +1,22 @@
+
+#include <bits/stdc++.h>
+using namespace std;
+
 class DisjointSet {
-    vector<int> parent, rank;
+    vector<int> parent, rank, size;
 
 public:
     DisjointSet(int n) {
         parent.resize(n + 1);
         rank.resize(n + 1, 0);
+        size.resize(n + 1, 1);
 
         for (int i = 0; i <= n; i++) {
             parent[i] = i;
         }
     }
 
-    // Find with path compression
+    // Find with Path Compression
     int findUPar(int node) {
         if (node == parent[node])
             return node;
@@ -19,7 +24,7 @@ public:
         return parent[node] = findUPar(parent[node]);
     }
 
-    // Union by rank
+    // Union by Rank
     void unionByRank(int u, int v) {
         int ulp_u = findUPar(u);
         int ulp_v = findUPar(v);
@@ -35,6 +40,23 @@ public:
         else {
             parent[ulp_v] = ulp_u;
             rank[ulp_u]++;
+        }
+    }
+
+    // Union by Size
+    void unionBySize(int u, int v) {
+        int ulp_u = findUPar(u);
+        int ulp_v = findUPar(v);
+
+        if (ulp_u == ulp_v) return;
+
+        if (size[ulp_u] < size[ulp_v]) {
+            parent[ulp_u] = ulp_v;
+            size[ulp_v] += size[ulp_u];
+        }
+        else {
+            parent[ulp_v] = ulp_u;
+            size[ulp_u] += size[ulp_v];
         }
     }
 };
